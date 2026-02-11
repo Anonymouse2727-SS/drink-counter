@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drink Counter</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#fff;
+  color:#000;
+  text-align:center;
+}
+
+h1{
+  margin:20px 0;
+}
+
+.container{
+  padding:10px;
+}
+
+.drink{
+  border:2px solid #000;
+  margin:10px 0;
+  padding:15px;
+}
+
+.name{
+  font-size:20px;
+  margin-bottom:10px;
+}
+
+.count{
+  font-size:28px;
+  margin:10px 0;
+}
+
+button{
+  font-size:18px;
+  padding:10px 15px;
+  margin:5px;
+  border:2px solid #000;
+  background:#fff;
+}
+
+.edit-area{
+  margin-top:10px;
+}
+
+.top-buttons{
+  margin:15px 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Drink Counter</h1>
+
+<div class="top-buttons">
+  <button onclick="addDrink()">＋ドリンク追加</button>
+  <button onclick="resetAll()">リセット</button>
+</div>
+
+<div class="container" id="drinkList"></div>
+
+<script>
+let drinks = [
+  {name:"ハイボール",count:0},
+  {name:"レモンサワー",count:0},
+  {name:"ビール",count:0}
+];
+
+function save(){
+  localStorage.setItem("drinks",JSON.stringify(drinks));
+}
+
+function load(){
+  const data = localStorage.getItem("drinks");
+  if(data){
+    drinks = JSON.parse(data);
+  }
+}
+
+function render(){
+  const list = document.getElementById("drinkList");
+  list.innerHTML="";
+
+  drinks.forEach((drink,index)=>{
+    list.innerHTML += `
+      <div class="drink">
+        <div class="name">
+          <input value="${drink.name}" onchange="renameDrink(${index},this.value)">
+        </div>
+        <div class="count">${drink.count}</div>
+        <button onclick="minus(${index})">−</button>
+        <button onclick="plus(${index})">＋</button>
+        <div>
+          <button onclick="deleteDrink(${index})">削除</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function plus(index){
+  drinks[index].count++;
+  save();
+  render();
+}
+
+function minus(index){
+  if(drinks[index].count>0){
+    drinks[index].count--;
+    save();
+    render();
+  }
+}
+
+function renameDrink(index,newName){
+  drinks[index].name=newName;
+  save();
+}
+
+function addDrink(){
+  drinks.push({name:"新しいドリンク",count:0});
+  save();
+  render();
+}
+
+function deleteDrink(index){
+  drinks.splice(index,1);
+  save();
+  render();
+}
+
+function resetAll(){
+  if(confirm("全部リセットしますか？")){
+    drinks.forEach(d=>d.count=0);
+    save();
+    render();
+  }
+}
+
+load();
+render();
+</script>
+
+</body>
+</html>
